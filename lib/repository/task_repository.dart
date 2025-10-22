@@ -8,7 +8,6 @@ class TaskRepository {
   // fetch all tasks
   Future<List<Task>> getTask() async {
     final response = await http.get(Uri.parse(baseUrl));
-
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
       return data.map((json) => Task.fromJson(json)).toList();

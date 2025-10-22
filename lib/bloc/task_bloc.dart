@@ -33,14 +33,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           // call API to save task
           final newTask = await repository.addTask(event.task);
 
-          // replace temporary task
+          // replace temporary task with server task
           final finalTasks =
               updatedTasks
                   .map((t) => t.id == event.task.id ? newTask : t)
                   .toList();
           emit(TaskLoaded(finalTasks));
         } catch (e) {
-          // if API fails, revert UI
+          // revert UI if API fails
           emit(TaskLoaded(currentState.tasks));
           emit(TaskError('Failed to add task: $e'));
         }
@@ -63,7 +63,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           // call API to save changes
           await repository.updateTask(event.task);
         } catch (e) {
-          // if API fails, revert to old state
+          // revert to old state if API fails
           emit(TaskLoaded(currentState.tasks));
           emit(TaskError('Failed to update task: $e'));
         }
@@ -74,13 +74,19 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<DeleteTask>((event, emit) async {
       if (state is TaskLoaded) {
         final currentState = state as TaskLoaded;
+
+        // remove task from UI instantly
+        final updatedTasks =
+            currentState.tasks.where((t) => t.id != event.taskId).toList();
+        emit(TaskLoaded(updatedTasks));
+
         try {
+          // call API to delete task
           await repository.deleteTask(event.taskId);
-          final updatedTasks =
-              currentState.tasks.where((t) => t.id != event.taskId).toList();
-          emit(TaskLoaded(updatedTasks));
         } catch (e) {
-          emit(TaskError(e.toString()));
+          // revert UI if API fails
+          emit(TaskLoaded(currentState.tasks));
+          emit(TaskError('Failed to delete task: $e'));
         }
       }
     });
@@ -89,6 +95,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<ToggleTaskCompleted>((event, emit) async {
       if (state is TaskLoaded) {
         final currentState = state as TaskLoaded;
+
         // update UI instantly
         final updatedTasks =
             currentState.tasks.map((t) {
@@ -105,9 +112,9 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           );
           await repository.updateTask(taskToUpdate);
         } catch (e) {
-          // if API fails, revert
-          emit(TaskError('Failed to update task'));
+          // revert UI if API fails
           emit(TaskLoaded(currentState.tasks));
+          emit(TaskError('Failed to update task: $e'));
         }
       }
     });

@@ -14,11 +14,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider(
-      create: (_) => TaskRepository(),
-      child: BlocProvider(
-        create:
-            (context) => TaskBloc(repository: context.read<TaskRepository>()),
+    return MultiRepositoryProvider(
+      providers: [RepositoryProvider(create: (_) => TaskRepository())],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create:
+                (context) =>
+                    TaskBloc(repository: context.read<TaskRepository>()),
+          ),
+        ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'MyTask',
