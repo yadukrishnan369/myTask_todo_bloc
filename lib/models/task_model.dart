@@ -1,21 +1,24 @@
 import 'package:json_annotation/json_annotation.dart';
-
+import 'package:equatable/equatable.dart';
 part 'task_model.g.dart';
 
 @JsonSerializable()
-class Task {
+class Task extends Equatable {
   final String id;
   final String title;
   final String? description;
   @JsonKey(name: 'isCompleted')
   final bool isCompleted;
 
-  Task({
+  const Task({
     required this.id,
     required this.title,
     this.description,
     this.isCompleted = false,
   });
+
+  @override
+  List<Object?> get props => [id, title, description, isCompleted];
 
   // from json - convert json data to dart object
   factory Task.fromJson(Map<String, dynamic> json) {

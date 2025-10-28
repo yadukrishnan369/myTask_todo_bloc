@@ -87,6 +87,12 @@ class TaskTile extends StatelessWidget {
               );
               if (confirm == true) {
                 context.read<TaskBloc>().add(DeleteTask(task.id));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Task deleted successfully!"),
+                    backgroundColor: Colors.red,
+                  ),
+                );
               }
             }
           },
